@@ -109,8 +109,8 @@ app.get('/auth/me', verificarToken, (req, res) => {
 // PLATOS
 // ══════════════════════════════════════════════════════════════════
 
-// GET /api/platos → todos los platos (soporta ?categoria=xxx)
-app.get('/platos', (req, res) => {
+// GET /platos → todos los platos (soporta ?categoria=xxx)
+app.get(['/api/platos', '/platos'], (req, res) => {
     const { categoria } = req.query;
     let resultado = platos;
     if (categoria) {
@@ -119,13 +119,13 @@ app.get('/platos', (req, res) => {
     res.json(resultado);
 });
 
-// GET /api/platos/disponibles → solo disponibles con stock > 0
-app.get('/platos/disponibles', (req, res) => {
+// GET /platos/disponibles → solo disponibles con stock > 0
+app.get(['/api/platos/disponibles', '/platos/disponibles'], (req, res) => {
     res.json(platos.filter(p => p.disponible && p.stock > 0));
 });
 
-// GET /api/platos/:id → un plato
-app.get('/platos/:id', (req, res) => {
+// GET /platos/:id → un plato
+app.get(['/api/platos/:id', '/platos/:id'], (req, res) => {
     const plato = platos.find(p => p._id === req.params.id || p.id === parseInt(req.params.id));
     if (!plato) return res.status(404).json({ error: `Plato ${req.params.id} no encontrado` });
     res.json(plato);
@@ -135,8 +135,8 @@ app.get('/platos/:id', (req, res) => {
 // MESAS
 // ══════════════════════════════════════════════════════════════════
 
-// GET /api/mesas → todas las mesas (soporta ?estado=disponible)
-app.get('/mesas', (req, res) => {
+// GET /mesas → todas las mesas (soporta ?estado=disponible)
+app.get(['/api/mesas', '/mesas'], (req, res) => {
     const { estado } = req.query;
     let resultado = mesas;
     if (estado) {
@@ -145,15 +145,15 @@ app.get('/mesas', (req, res) => {
     res.json(resultado);
 });
 
-// GET /api/mesas/:id → una mesa
-app.get('/api/mesas/:id', (req, res) => {
+// GET /mesas/:id → una mesa
+app.get(['/api/mesas/:id', '/mesas/:id'], (req, res) => {
     const mesa = mesas.find(m => m._id === req.params.id);
     if (!mesa) return res.status(404).json({ error: `Mesa ${req.params.id} no encontrada` });
     res.json(mesa);
 });
 
-// PATCH /api/mesas/:id/estado → cambiar estado de una mesa
-app.patch('/api/mesas/:id/estado', (req, res) => {
+// PATCH /mesas/:id/estado → cambiar estado de una mesa
+app.patch(['/api/mesas/:id/estado', '/mesas/:id/estado'], (req, res) => {
     const { estado } = req.body;
     const estadosValidos = ['disponible', 'ocupada', 'reservada', 'fuera_servicio'];
     if (!estadosValidos.includes(estado)) {
@@ -170,8 +170,8 @@ app.patch('/api/mesas/:id/estado', (req, res) => {
 // PEDIDOS
 // ══════════════════════════════════════════════════════════════════
 
-// GET /api/pedidos → todos los pedidos
-app.get('/api/pedidos', (req, res) => {
+// GET /pedidos → todos los pedidos
+app.get(['/api/pedidos', '/pedidos'], (req, res) => {
     const { estado, mesaId } = req.query;
     let resultado = pedidos;
     if (estado)  resultado = resultado.filter(p => p.estado === estado);
@@ -179,16 +179,15 @@ app.get('/api/pedidos', (req, res) => {
     res.json(resultado);
 });
 
-// GET /api/pedidos/:id → un pedido por ID
-app.get('/api/pedidos/:id', (req, res) => {
+// GET /pedidos/:id → un pedido por ID
+app.get(['/api/pedidos/:id', '/pedidos/:id'], (req, res) => {
     const pedido = pedidos.find(p => p._id === req.params.id);
     if (!pedido) return res.status(404).json({ error: `Pedido ${req.params.id} no encontrado` });
     res.json(pedido);
 });
 
-// POST /api/pedidos → crear un pedido nuevo
-// Body: { mesaId, tipo, items: [{ platoId, nombre, cantidad, precioUnitario }] }
-app.post('/api/pedidos', (req, res) => {
+// POST /pedidos → crear un pedido nuevo
+app.post(['/api/pedidos', '/pedidos'], (req, res) => {
     const { mesaId, tipo = 'mesa', items } = req.body;
 
     // Validaciones básicas
@@ -244,9 +243,8 @@ app.post('/api/pedidos', (req, res) => {
     res.status(201).json(nuevoPedido);
 });
 
-// PATCH /api/pedidos/:id/estado → cambiar estado del pedido
-// Body: { estado: 'en_preparacion' | 'lista' | 'entregada' | 'cancelada' | 'cerrada' }
-app.patch('/api/pedidos/:id/estado', (req, res) => {
+// PATCH /pedidos/:id/estado → cambiar estado del pedido
+app.patch(['/api/pedidos/:id/estado', '/pedidos/:id/estado'], (req, res) => {
     const { estado } = req.body;
     const estadosValidos = ['pendiente', 'en_preparacion', 'lista', 'entregada', 'cancelada', 'cerrada'];
 
@@ -271,8 +269,8 @@ app.patch('/api/pedidos/:id/estado', (req, res) => {
     res.json(pedido);
 });
 
-// DELETE /api/pedidos/:id → cancelar y eliminar un pedido (útil para pruebas)
-app.delete('/api/pedidos/:id', (req, res) => {
+// DELETE /pedidos/:id → cancelar y eliminar un pedido
+app.delete(['/api/pedidos/:id', '/pedidos/:id'], (req, res) => {
     const idx = pedidos.findIndex(p => p._id === req.params.id);
     if (idx === -1) return res.status(404).json({ error: `Pedido ${req.params.id} no encontrado` });
 
@@ -297,8 +295,8 @@ app.delete('/api/pedidos/:id', (req, res) => {
 let tickets = [];
 let contadorTickets = 1;
 
-// POST /api/tickets → genera ticket y cierra el pedido
-app.post('/api/tickets', (req, res) => {
+// POST /tickets → genera ticket y cierra el pedido
+app.post(['/api/tickets', '/tickets'], (req, res) => {
     const { pedidoId } = req.body;
     if (!pedidoId) return res.status(400).json({ error: 'pedidoId requerido' });
 
