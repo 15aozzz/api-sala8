@@ -372,17 +372,22 @@ app.get('/', (req, res) => {
 // ARRANCAR EL SERVIDOR
 // ══════════════════════════════════════════════════════════════════
 app.listen(PORT, () => {
-    console.log(`\n✅  API Restaurante Sala8 v2.0 corriendo en http://localhost:${PORT}`);
+    // Railway asigna la variable RAILWAY_STATIC_URL de manera predeterminada. Si no existe, usamos localhost.
+    const host = process.env.RAILWAY_STATIC_URL 
+        ? `https://${process.env.RAILWAY_STATIC_URL}` 
+        : `http://localhost:${PORT}`;
+
+    console.log(`\n✅  API Restaurante Sala8 v2.0 corriendo en ${host}`);
     console.log(`\n🔐  AUTH (primero hacer esto):`);
-    console.log(`   POST http://localhost:${PORT}/auth/login`);
+    console.log(`   POST ${host}/auth/login`);
     console.log(`   Body: { "email": "mesero@sala8.pe", "password": "1234" }`);
     console.log(`\n🪑  MESAS (requieren Bearer token):`);
-    console.log(`   GET  http://localhost:${PORT}/api/mesas`);
-    console.log(`   GET  http://localhost:${PORT}/api/mesas?estado=disponible`);
+    console.log(`   GET  ${host}/api/mesas`);
+    console.log(`   GET  ${host}/api/mesas?estado=disponible`);
     console.log(`\n📋  PEDIDOS (requieren Bearer token):`);
-    console.log(`   GET  http://localhost:${PORT}/api/pedidos`);
-    console.log(`   POST http://localhost:${PORT}/api/pedidos`);
+    console.log(`   GET  ${host}/api/pedidos`);
+    console.log(`   POST ${host}/api/pedidos`);
     console.log(`\n🍽️  PLATOS:`);
-    console.log(`   GET  http://localhost:${PORT}/api/platos`);
-    console.log(`\n📖  Documentación completa: GET http://localhost:${PORT}/\n`);
+    console.log(`   GET  ${host}/api/platos`);
+    console.log(`\n📖  Documentación completa: GET ${host}/\n`);
 });
